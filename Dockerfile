@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,10 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY pyproject.toml README.md requirements.lock ./
 COPY src ./src
-RUN pip install --no-cache-dir -r requirements.lock \
+RUN apk upgrade --no-cache && pip install --no-cache-dir -r requirements.lock \
     && pip install --no-cache-dir --no-deps .
 
-RUN useradd --create-home --uid 10001 appuser \
+RUN adduser -D -u 10001 appuser \
     && mkdir -p /data/runs /data/comparisons /data/tmp \
     && chown -R appuser:appuser /app /data
 USER appuser
