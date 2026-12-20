@@ -67,7 +67,7 @@ jobs:
         run: docker logs loggroup-test > "$RUNNER_TEMP/loggroup-container.log" 2>&1 || true
       - name: Upload deployment evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cd-smoke-${{ github.event.workflow_run.head_sha }}
           path: |
