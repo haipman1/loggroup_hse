@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+tests
+examples
+.data
+data/runs
+data/comparisons
+*.zip

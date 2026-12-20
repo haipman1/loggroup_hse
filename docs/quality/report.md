@@ -1,0 +1,27 @@
+# Отчёт качества
+
+## Повторная проверка 21.12.2026
+
+После упрощения нормализации и устранения дублирования диагностики, без изменения основной архитектуры. Python 3.12.16, Linux.
+
+- [pytest](evidence/recheck-2026-12-21/pytest.txt): 42 теста прошли; покрытие строк и ветвей 91.10%, ключевые модули не ниже 92.13%. Добавлен тест на Unicode и проверена обработка имени загруженного файла.
+- [Повторный pip-audit](evidence/recheck-2026-12-21/pip-audit.txt): известных уязвимостей в зафиксированных зависимостях не найдено.
+- [Ruff, mypy и pip check](evidence/recheck-2026-12-21/static.txt): успешно. [Bandit](evidence/recheck-2026-12-21/bandit.txt): 4 Low, нет Medium/High.
+- [Локальный HTTP](evidence/recheck-2026-12-21/smoke.txt) и [CLI](evidence/recheck-2026-12-21/demo.txt): успешно.
+- [Повторный benchmark](evidence/recheck-2026-12-21/benchmark.json): 100k за 1.3871 с, 1M за 14.1211 с; пиковый RSS до 14.63 MiB. F1 и численность контрольной выборки идентичны первому прогону ([метрики](evidence/recheck-2026-12-21/holdout.json)).
+
+## Первоначальная проверка 20.12.2026
+
+20.12.2026. Рабочая версия 0.1.0, Python 3.12.16 Linux x86_64; отдельное виртуальное окружение с фиксированными зависимостями. SHA будет записан после публикации.
+
+- [pytest](evidence/pytest.txt): 41 тест прошёл, совокупное покрытие строк и ветвей 90.84%; минимальное покрытие бизнес-модуля 90.10%. [JUnit](evidence/junit.xml).
+- Ruff check/format и mypy: локальный прогон прошёл. [Протокол](evidence/static.txt).
+- Bandit: нет Medium/High; четыре Low относятся к генератору и запуску собственного процесса benchmark. [Отчёт](evidence/bandit.txt).
+- Обновлены первоначально уязвимые версии anyio, starlette, python-multipart и pytest. [Аудит runtime](evidence/pip-audit.txt), [runtime/dev](evidence/pip-audit-full.txt).
+- CLI и локальный HTTP [smoke](evidence/smoke.txt) прошли. [Результат сравнения](evidence/comparison.json).
+- [Benchmark и эксперимент](benchmark-results.md): 100k за 1.53 с, 1M за 14.75 с, RSS 21.44 MiB. Синтетический F1=1.0.
+- Предупреждение Starlette: TestClient через httpx устаревает; тесты проходят.
+
+## Не проверено
+
+Docker build, Trivy, Gitleaks, публикация GHCR, GitHub Actions CD, доставка и откат. Контейнерный движок недоступен в локальном окружении. Проверки остаются в workflow; зелёные статусы не заявлены. Принятие КТ и допуск не подтверждены.

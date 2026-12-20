@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor User as Пользователь
+  participant API as REST API / CLI
+  participant Compare as Comparison service
+  participant Store as File repository
+  participant Export as Comparison exporter
+  User->>API: baseline_run_id + candidate_run_id
+  API->>Compare: compare(baseline, candidate)
+  Compare->>Store: Прочитать manifest и groups.csv (baseline)
+  Store-->>Compare: Baseline groups
+  Compare->>Store: Прочитать manifest и groups.csv (candidate)
+  Store-->>Compare: Candidate groups
+  Compare->>Compare: Сопоставить fingerprints и посчитать delta/status
+  Compare->>Export: Сформировать comparison.csv/html
+  Export-->>Compare: Артефакты
+  Compare->>Store: Сохранить comparison manifest + отчёт
+  Store-->>API: comparison_id + summary
+  API-->>User: Результат сравнения

@@ -1,0 +1,18 @@
+flowchart TB
+  User["Пользователь / локальный компьютер"]
+  Browser["Swagger UI / curl"]
+  CLI["loggroup CLI"]
+  subgraph Docker["Docker Compose host"]
+    Container["LogGroup container\nnon-root / read-only root FS"]
+    Volume[("loggroup-data volume\nmanifest + reports")]
+    Container --> Volume
+  end
+  User --> Browser -->|127.0.0.1:8000| Container
+  User --> CLI
+  CLI -->|локальные файлы| User
+  GH["GitHub Actions CI"]
+  REG[("GHCR\nsha tag + digest + SBOM")]
+  CD["CD workflow\nephemeral smoke deploy"]
+  GH -->|build + publish| REG
+  REG -->|pull exact digest| CD
+  CD -->|start / smoke / stop| Docker

@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor User as Пользователь
+  participant API as REST API / CLI
+  participant App as Analysis service
+  participant Parser as TEXT/JSONL adapter
+  participant Core as Normalize + Group + Stats
+  participant Store as File repository
+  participant Report as CSV/HTML exporter
+  User->>API: Выбрать файл, формат, период, уровни
+  API->>App: analyze(input, options)
+  App->>Parser: Читать записи последовательно
+  Parser-->>App: Event / malformed / blank
+  App->>Core: Фильтрация, нормализация, группировка
+  Core-->>App: Groups + timeline + diagnostics
+  App->>Report: Сформировать CSV/HTML
+  Report-->>App: Артефакты
+  App->>Store: Сохранить manifest и отчёты атомарно
+  Store-->>API: run_id + summary
+  API-->>User: ID анализа и ссылки на отчёт

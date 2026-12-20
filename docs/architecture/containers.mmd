@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph Interfaces["Адаптеры интерфейса"]
+    CLI["CLI"]
+    API["FastAPI REST"]
+  end
+  subgraph App["Application layer"]
+    Analyze["Analysis service"]
+    Compare["Comparison service"]
+    Repo["File repository"]
+  end
+  subgraph Core["Domain / core"]
+    Parsers["TEXT / JSONL adapters"]
+    Event["Event model + level filter"]
+    Normalize["Normalizer"]
+    Group["Deterministic grouper"]
+    Stats["Statistics + timeline"]
+    Export["CSV / HTML exporter"]
+  end
+  CLI --> Analyze
+  API --> Analyze
+  API --> Compare
+  Analyze --> Parsers --> Event --> Normalize --> Group --> Stats --> Export
+  Analyze --> Repo
+  Compare --> Repo
+  Compare --> Export
+  Repo --> Store[("Runs and report artifacts")]
+  subgraph Quality["Offline quality tooling"]
+    Generator["Synthetic generator + sidecar"]
+    Evaluator["Pairwise evaluator"]
+    Benchmark["Performance benchmark"]
+    Generator --> Evaluator
+    Generator --> Benchmark
+  end

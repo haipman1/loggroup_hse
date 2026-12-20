@@ -1,0 +1,5 @@
+{"timestamp":"2026-12-17T10:00:00Z","level":"ERROR","message":"Connection timeout for user 125 at 10.1.2.3"}
+{"timestamp":"2026-12-17T10:00:09Z","level":"ERROR","message":"Connection timeout for user 847 at 192.0.2.14"}
+{"timestamp":"2026-12-17T10:02:00Z","level":"ERROR","message":"HTTP status 404 for /orders/123"}
+{"timestamp":"2026-12-17T10:03:00Z","level":"ERROR","message":"HTTP status 500 for /orders/555"}
+{"timestamp":"2026-12-17T10:04:00Z","level":"INFO","message":"User 125 authenticated"}

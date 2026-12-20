@@ -1,0 +1,33 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "results": [
+    {
+      "records": 10000,
+      "elapsed_seconds": 0.1594,
+      "records_per_second": 62735.26,
+      "peak_memory_bytes": 22482944,
+      "memory_method": "process max RSS",
+      "groups_count": 9,
+      "seed": 42
+    },
+    {
+      "records": 100000,
+      "elapsed_seconds": 1.5305,
+      "records_per_second": 65338.12,
+      "peak_memory_bytes": 22482944,
+      "memory_method": "process max RSS",
+      "groups_count": 9,
+      "seed": 42
+    },
+    {
+      "records": 1000000,
+      "elapsed_seconds": 14.7532,
+      "records_per_second": 67781.9,
+      "peak_memory_bytes": 22482944,
+      "memory_method": "process max RSS",
+      "groups_count": 9,
+      "seed": 42
+    }
+  ]
+}

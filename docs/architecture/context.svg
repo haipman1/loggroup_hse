@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker></defs>
+<rect width="980" height="360" fill="#ffffff"/>
+<g font-family="Arial,sans-serif" fill="#172033">
+<rect x="35" y="125" width="190" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="130" y="160" text-anchor="middle" font-size="18" font-weight="bold">Пользователь</text><text x="130" y="187" text-anchor="middle" font-size="13">Разработчик / инженер</text>
+<rect x="390" y="105" width="230" height="130" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="505" y="150" text-anchor="middle" font-size="20" font-weight="bold">LogGroup</text><text x="505" y="178" text-anchor="middle" font-size="14">CLI + Local REST API</text><text x="505" y="202" text-anchor="middle" font-size="12">Детерминированный pipeline</text>
+<rect x="755" y="35" width="190" height="80" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="850" y="67" text-anchor="middle" font-size="16" font-weight="bold">Входные данные</text><text x="850" y="91" text-anchor="middle" font-size="13">TEXT / JSONL</text>
+<rect x="755" y="245" width="190" height="80" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/><text x="850" y="277" text-anchor="middle" font-size="16" font-weight="bold">Результаты</text><text x="850" y="301" text-anchor="middle" font-size="13">CSV / HTML / JSON</text>
+<path d="M225 170 H390" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M755 75 L620 130" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M620 210 L755 275" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M755 300 L225 210" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<text x="305" y="155" font-size="12" text-anchor="middle">Параметры анализа</text><text x="690" y="88" font-size="12" text-anchor="middle">Локальная загрузка</text><text x="690" y="240" font-size="12" text-anchor="middle">Отчёт</text>
+</g></svg>

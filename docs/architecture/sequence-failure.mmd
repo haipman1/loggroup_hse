@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor User as Пользователь
+  participant API as REST API
+  participant Temp as Temporary upload
+  participant Parser as Parser
+  participant App as Analysis service
+  User->>API: Upload file
+  API->>Temp: Stream chunks with 25 MiB limit
+  alt File too large
+    Temp-->>API: Size limit exceeded
+    API-->>User: HTTP 413
+    API->>Temp: Delete temporary file
+  else Invalid records inside file
+    API->>Parser: Parse line by line
+    Parser-->>App: Parsed events + malformed diagnostics
+    App-->>API: Report with malformed count
+    API-->>User: HTTP 201 + report id
+    API->>Temp: Delete source upload
+  else Unsupported format / options
+    API-->>User: HTTP 400/422
+    API->>Temp: Delete temporary file
+  end

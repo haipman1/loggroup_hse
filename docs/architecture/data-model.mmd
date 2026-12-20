@@ -1,0 +1,50 @@
+classDiagram
+  class Event {
+    +datetime timestamp_utc
+    +string level
+    +string message
+    +string source_file
+    +int line_number
+  }
+  class GroupSummary {
+    +string group_id
+    +string fingerprint
+    +string level
+    +string template
+    +int count
+    +datetime first_seen
+    +datetime last_seen
+    +list examples
+  }
+  class ParseDiagnostic {
+    +int line_number
+    +string status
+    +string reason
+  }
+  class TimelineBucket {
+    +string group_id
+    +datetime bucket_start_utc
+    +int count
+  }
+  class RunManifest {
+    +uuid run_id
+    +datetime created_at
+    +string source_name
+    +string format
+    +string period
+    +list levels
+    +object summary
+  }
+  class ComparisonManifest {
+    +uuid comparison_id
+    +uuid baseline_run_id
+    +uuid candidate_run_id
+    +datetime created_at
+    +object summary
+  }
+  Event --> GroupSummary : normalized and grouped
+  GroupSummary --> TimelineBucket : aggregated by time
+  RunManifest --> GroupSummary : groups.csv
+  RunManifest --> TimelineBucket : timeline.csv
+  RunManifest --> ParseDiagnostic : diagnostics.csv
+  ComparisonManifest --> RunManifest : baseline / candidate

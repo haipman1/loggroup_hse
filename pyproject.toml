@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools==82.0.1", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loggroup"
+version = "0.1.0"
+description = "A reproducible service for grouping recurring application log errors"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "Educational project" }
+authors = [{ name = "Egor Yuriev" }]
+dependencies = [
+  "fastapi==0.141.1",
+  "uvicorn==0.48.0",
+  "python-multipart==0.0.37",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.3",
+  "pytest-cov==7.0.0",
+  "httpx==0.28.1",
+  "ruff==0.14.10",
+  "mypy==1.19.1",
+  "pip-audit==2.9.0",
+  "bandit==1.9.2",
+]
+
+[project.scripts]
+loggroup = "loggroup.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.coverage.run]
+branch = true
+source = ["loggroup"]
+omit = ["src/loggroup/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 70

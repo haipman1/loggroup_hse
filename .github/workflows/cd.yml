@@ -1,0 +1,84 @@
+name: CD test environment
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy-and-smoke:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull the exact CI-published image
+        env:
+          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG"
+          docker pull "$IMAGE"
+          printf '%s\n' "$IMAGE" > "$RUNNER_TEMP/image-reference.txt"
+          docker image inspect --format='{{.Id}}' "$IMAGE" > "$RUNNER_TEMP/image-id.txt"
+          docker image inspect --format='{{index .RepoDigests 0}}' "$IMAGE" > "$RUNNER_TEMP/image-digest.txt"
+      - name: Deploy to isolated runner environment
+        env:
+          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+        run: |
+          docker volume create loggroup-test-data
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG"
+          docker run -d --name loggroup-test \
+            --read-only \
+            --tmpfs /tmp:size=64m,noexec,nosuid \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            -p 127.0.0.1:8000:8000 \
+            -e LOGGROUP_DATA_DIR=/data \
+            -v loggroup-test-data:/data \
+            "$IMAGE"
+      - name: Wait for health check
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs loggroup-test
+          exit 1
+      - name: End-to-end smoke test
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/loggroup-smoke
+        run: bash scripts/smoke_test.sh
+      - name: Capture container logs
+        if: always()
+        run: docker logs loggroup-test > "$RUNNER_TEMP/loggroup-container.log" 2>&1 || true
+      - name: Upload deployment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cd-smoke-${{ github.event.workflow_run.head_sha }}
+          path: |
+            ${{ runner.temp }}/loggroup-container.log
+            ${{ runner.temp }}/image-reference.txt
+            ${{ runner.temp }}/image-id.txt
+            ${{ runner.temp }}/image-digest.txt
+            ${{ runner.temp }}/loggroup-smoke/**
+          if-no-files-found: ignore
+      - name: Stop test deployment
+        if: always()
+        run: |
+          docker rm -f loggroup-test || true
+          docker volume rm loggroup-test-data || true

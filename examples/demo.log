@@ -1,0 +1,10 @@
+2026-12-17T10:00:00Z ERROR Connection timeout for user 125 at 10.1.2.3 request 123e4567-e89b-12d3-a456-426614174000
+2026-12-17T10:00:09Z ERROR Connection timeout for user 847 at 192.0.2.14 request 123e4567-e89b-12d3-a456-426614174001
+2026-12-17T10:01:10Z INFO User 125 authenticated
+2026-12-17T10:02:00Z ERROR HTTP status 404 for /orders/123
+2026-12-17T10:02:05Z ERROR HTTP status 404 for /orders/984
+2026-12-17T10:03:00Z ERROR HTTP status 500 for /orders/555
+2026-12-17T10:05:00Z CRITICAL Connection timeout for user 392 at 198.51.100.8 request 123e4567-e89b-12d3-a456-426614174002
+2026-12-17T10:06:00Z ERROR Cache read failed for key_id=1201
+2026-12-17T10:07:00Z ERROR Cache write failed for key_id=1202
+this line is intentionally malformed

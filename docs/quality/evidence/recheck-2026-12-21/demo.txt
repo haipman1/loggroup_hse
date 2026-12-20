@@ -1,0 +1,5 @@
+demo.log: {"total_lines": 10, "parsed_records": 9, "error_records": 8, "filtered_records": 1, "malformed_records": 1, "blank_lines": 0, "diagnostics_truncated": 0, "grouped_records": 8, "valid_error_unprocessed": 0, "groups_count": 6}
+demo.jsonl: {"total_lines": 5, "parsed_records": 5, "error_records": 4, "filtered_records": 1, "malformed_records": 0, "blank_lines": 0, "diagnostics_truncated": 0, "grouped_records": 4, "valid_error_unprocessed": 0, "groups_count": 3}
+Сравнение: {"NEW": 1, "RESOLVED": 4, "INCREASED": 0, "DECREASED": 1, "UNCHANGED": 1, "total_groups": 7}
+Отчёт: ./demo-output/text/report.html
+Сравнение: ./demo-output/store/comparisons/eafc7665-59f5-4e5c-819b-80520197caf3/comparison.html
