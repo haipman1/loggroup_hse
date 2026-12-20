@@ -62,9 +62,44 @@ jobs:
         env:
           ARTIFACT_DIR: ${{ runner.temp }}/loggroup-smoke
         run: bash scripts/smoke_test.sh
+      - name: Verify rollback and restore of test reports
+        env:
+          PREVIOUS_IMAGE: ghcr.io/haipman1/loggroup_hse@sha256:6119d7fe263d7288096cee1b31dc756e41193ed1a082d2af2050e7ac29434015
+          ARTIFACT_DIR: ${{ runner.temp }}/loggroup-smoke
+        run: |
+          docker stop loggroup-test
+          docker pull "$PREVIOUS_IMAGE"
+          docker run --rm --network none --user 0:0 --entrypoint tar \
+            -v loggroup-test-data:/data:ro "$PREVIOUS_IMAGE" \
+            -czf - -C /data . > "$RUNNER_TEMP/loggroup-backup.tar.gz"
+          docker volume create loggroup-restore-data
+          docker run --rm -i --network none --user 0:0 --entrypoint tar \
+            -v loggroup-restore-data:/data "$PREVIOUS_IMAGE" \
+            -xzpf - -C /data < "$RUNNER_TEMP/loggroup-backup.tar.gz"
+          docker run -d --name loggroup-rollback \
+            --read-only --tmpfs /tmp:size=64m,noexec,nosuid \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            -p 127.0.0.1:8000:8000 -e LOGGROUP_DATA_DIR=/data \
+            -v loggroup-restore-data:/data "$PREVIOUS_IMAGE"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health > "$ARTIFACT_DIR/rollback-health.json"; then
+              break
+            fi
+            sleep 2
+          done
+          grep -q '"status":"ok"' "$ARTIFACT_DIR/rollback-health.json"
+          run_id="$(python -c 'import json,sys; print(json.load(sys.stdin)["run_id"])' < "$ARTIFACT_DIR/run-baseline.json")"
+          comparison_id="$(python -c 'import json,sys; print(json.load(sys.stdin)["comparison_id"])' < "$ARTIFACT_DIR/comparison.json")"
+          curl --fail --silent "http://127.0.0.1:8000/api/v1/runs/$run_id/report" -o "$ARTIFACT_DIR/restored-run-report.zip"
+          curl --fail --silent "http://127.0.0.1:8000/api/v1/comparisons/$comparison_id/report" -o "$ARTIFACT_DIR/restored-comparison-report.zip"
+          python -c 'from zipfile import ZipFile; import sys; a,b=map(ZipFile,sys.argv[1:]); assert {n:a.read(n) for n in a.namelist()} == {n:b.read(n) for n in b.namelist()}' "$ARTIFACT_DIR/run-report.zip" "$ARTIFACT_DIR/restored-run-report.zip"
+          python -c 'from zipfile import ZipFile; import sys; a,b=map(ZipFile,sys.argv[1:]); assert {n:a.read(n) for n in a.namelist()} == {n:b.read(n) for n in b.namelist()}' "$ARTIFACT_DIR/comparison-report.zip" "$ARTIFACT_DIR/restored-comparison-report.zip"
+          printf '%s\n' "Current: $(cat "$RUNNER_TEMP/image-digest.txt")" "Previous: $PREVIOUS_IMAGE" "PASS: rollback, health, backup/restore, both reports identical" | tee "$ARTIFACT_DIR/rollback.txt"
       - name: Capture container logs
         if: always()
-        run: docker logs loggroup-test > "$RUNNER_TEMP/loggroup-container.log" 2>&1 || true
+        run: |
+          docker logs loggroup-test > "$RUNNER_TEMP/loggroup-container.log" 2>&1 || true
+          docker logs loggroup-rollback > "$RUNNER_TEMP/loggroup-smoke/rollback-container.log" 2>&1 || true
       - name: Upload deployment evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,5 +115,5 @@ jobs:
       - name: Stop test deployment
         if: always()
         run: |
-          docker rm -f loggroup-test || true
-          docker volume rm loggroup-test-data || true
+          docker rm -f loggroup-test loggroup-rollback || true
+          docker volume rm loggroup-test-data loggroup-restore-data || true

@@ -1,11 +1,11 @@
 # Программа и методика приёмочных испытаний (ПСИ)
 
 **Объект:** LogGroup 0.1.0.  
-**Статус:** рабочая редакция; протокол заполняется на конкретном commit SHA и стенде.
+**Статус:** протокол локальных и контейнерных проверок; отдельные сценарии ещё требуют приёмки.
 
 ## Паспорт прогона
 
-- Версия / commit SHA: заполнить после фиксации commit.
+- Контрольная версия / commit SHA: 0.1.0 / `2dff486da489d581060574317f14e2cbc7583752`.
 - Исполнитель: Юрьев Егор Юрьевич.
 - Среда: Python 3.12/3.13; Docker Engine и Docker Compose для контейнерного сценария.
 - Внешние зависимости: отсутствуют.
@@ -33,8 +33,9 @@
 | AT-008 | US-004 / AC-014..016 | Сгенерировать набор с seed=42 и оценить | Повторяемые данные, независимые метки, pairwise metrics и учёт повреждённых строк | PASS — контрольный набор 10k, оба формата, seed=20261220 |
 | AT-009 | NFR-001 | Benchmark 10k/100k/1M | Сохранены время и peak RSS с описанием стенда | PARTIAL — локальный прогон зафиксирован; повторить на учебном стенде |
 | AT-010 | NFR-005 | Upload >25 MiB и попытка path traversal | HTTP 413; ID traversal отклонён; исходный файл удалён | PASS — 413 и очистка upload проверены тестами |
-| AT-011 | NFR-008 | Запуск из чистого checkout через Docker Compose | Контейнер healthy, API smoke проходит | BLOCKED — нет проверки Docker/GitHub Actions |
-| AT-012 | CI/CD | Push в main | CI зелёный; тестовый deployment и smoke выполнены на том же SHA | BLOCKED — нет проверки Docker/GitHub Actions |
+| AT-011 | NFR-008 | Запуск контейнера из CI-образа на runner | Контейнер healthy, API smoke проходит | PASS — [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50686022043); отдельный независимый Compose-запуск не подтверждён |
+| AT-012 | CI/CD | Push в main | CI зелёный; тестовый deployment и smoke выполнены на том же SHA | PASS — [CI](https://github.com/haipman1/loggroup_hse/actions/runs/50685810975), [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50686022043) |
+| AT-013 | Эксплуатация | Восстановить копию данных и запустить предыдущий проверенный digest | Health OK, отчёты совпадают по содержимому с отчётами до остановки | Выполняется итоговым CD; статус в протоколе релиза |
 
 ## Протокол
 
@@ -42,4 +43,8 @@
 
 ## Фактическая локальная проверка 20.12.2026
 
-[pytest / JUnit](../quality/evidence/pytest.txt), [CLI demo](../quality/evidence/demo.txt), [HTTP smoke](../quality/evidence/smoke.txt), [benchmark и holdout](../quality/benchmark-results.md). Рабочая версия 0.1.0 на Python 3.12.16, Linux. Технические проверки локально прошли; контейнерная приёмка, доставка, rollback и принятие преподавателем не подтверждены.
+[pytest / JUnit](../quality/evidence/pytest.txt), [CLI demo](../quality/evidence/demo.txt), [HTTP smoke](../quality/evidence/smoke.txt), [benchmark и holdout](../quality/benchmark-results.md). Рабочая версия 0.1.0 на Python 3.12.16, Linux. Технические проверки локально прошли; первоначальная проверка не включала контейнерную доставку. Последующий результат CI/CD приведён ниже.
+
+## Фактическая контейнерная проверка 21.12.2026
+
+[Протокол CI/CD, SHA и digest](../quality/evidence/github-2026-12-21.md). AT-011 и AT-012: PASS для описанного стенда GitHub Actions. AT-013: результат будет зафиксирован после итогового запуска; приёмка преподавателем не подтверждена.
