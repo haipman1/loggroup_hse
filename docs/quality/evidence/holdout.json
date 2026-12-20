@@ -1,55 +1,52 @@
 {
-  "seed": 20261220,
-  "format_results": {
-    "text": {
-      "input_records": 10000,
-      "valid_target_errors": 8125,
-      "processed_target_errors": 8125,
-      "unprocessed_target_errors": 0,
-      "malformed_records_excluded": 103,
-      "filtered_records": 1772,
-      "baseline": {
-        "tp": 622,
-        "fp": 0,
-        "fn": 4514638,
-        "precision": 1.0,
-        "recall": 0.00013775507944171542,
-        "f1": 0.0002754722111870948
-      },
-      "normalized": {
-        "tp": 4515260,
-        "fp": 0,
-        "fn": 0,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "zero_denominator_policy": "0.0"
+  "text": {
+    "input_records": 10000,
+    "valid_target_errors": 8125,
+    "processed_target_errors": 8125,
+    "unprocessed_target_errors": 0,
+    "malformed_records_excluded": 103,
+    "filtered_records": 1772,
+    "baseline": {
+      "tp": 622,
+      "fp": 0,
+      "fn": 4514638,
+      "precision": 1.0,
+      "recall": 0.00013775507944171542,
+      "f1": 0.0002754722111870948
     },
-    "jsonl": {
-      "input_records": 10000,
-      "valid_target_errors": 8125,
-      "processed_target_errors": 8125,
-      "unprocessed_target_errors": 0,
-      "malformed_records_excluded": 103,
-      "filtered_records": 1772,
-      "baseline": {
-        "tp": 622,
-        "fp": 0,
-        "fn": 4514638,
-        "precision": 1.0,
-        "recall": 0.00013775507944171542,
-        "f1": 0.0002754722111870948
-      },
-      "normalized": {
-        "tp": 4515260,
-        "fp": 0,
-        "fn": 0,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "zero_denominator_policy": "0.0"
-    }
+    "normalized": {
+      "tp": 4515260,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "zero_denominator_policy": "0.0"
+  },
+  "jsonl": {
+    "input_records": 10000,
+    "valid_target_errors": 8125,
+    "processed_target_errors": 8125,
+    "unprocessed_target_errors": 0,
+    "malformed_records_excluded": 103,
+    "filtered_records": 1772,
+    "baseline": {
+      "tp": 622,
+      "fp": 0,
+      "fn": 4514638,
+      "precision": 1.0,
+      "recall": 0.00013775507944171542,
+      "f1": 0.0002754722111870948
+    },
+    "normalized": {
+      "tp": 4515260,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "zero_denominator_policy": "0.0"
   }
 }

@@ -1,185 +1,78 @@
 # LogGroup
 
-**Инструмент группировки повторяющихся ошибок в журналах приложений.**
+Инструмент группировки повторяющихся ошибок в журналах приложений.
 
-LogGroup принимает локальные журналы в форматах TEXT и JSON Lines, выделяет записи заданных уровней, нормализует динамические фрагменты сообщений, группирует однотипные ошибки и формирует CSV/HTML-отчёты. Дополнительно сервис сравнивает два сохранённых анализа, чтобы показать новые, исчезнувшие и изменившиеся группы ошибок.
+Читает TEXT и JSONL, отбирает ошибки, нормализует динамические идентификаторы, объединяет повторяющиеся сообщения по уровню и шаблону. Формирует CSV/HTML-отчёты с частотами, временем возникновения и диагностикой. Позволяет сравнить два анализа. CLI и локальный REST API используют общую Python-логику.
 
-> Статус: работающий MVP; GitHub CI и CD успешно выполнены для контрольной сборки. Принятие контрольных точек преподавателем не подтверждено. Текущие проверки и ограничения перечислены в [`docs/quality/report.md`](docs/quality/report.md). Расширение исходного CLI-проекта локальным REST API и сценарием сравнения зафиксировано как изменение объёма; требуется подтверждение руководителя — [`docs/scope-change.md`](docs/scope-change.md).
+Проект индивидуальный: Юрьев Егор Юрьевич, БКНАД242. Руководитель — Дюкина Элина Маратовна.
 
-## Что умеет проект
+## Запуск
 
-- Читает однострочные журналы TEXT и JSON Lines с полями `timestamp`, `level`, `message`.
-- Приводит время к UTC; время без часового пояса считается повреждённой записью.
-- По умолчанию анализирует уровни `ERROR`, `CRITICAL`, `FATAL`; остальные записи учитываются как отфильтрованные.
-- Нормализует UUID, IPv4, идентификаторы пользователей/заказов/запросов и идентификаторы в известных URL-путях.
-- Не заменяет произвольные числа: HTTP-коды `404` и `500`, имена операций `read`/`write` и уровень ошибки сохраняются.
-- Группирует по паре `(level, normalized_message)`.
-- Считает частоту, первое и последнее появление, примеры и распределение по часам/дням.
-- Создаёт `groups.csv`, `timeline.csv`, `diagnostics.csv`, `summary.json` и `report.html`. Диагностика содержит номер строки и причину ошибки разбора; сохраняются первые 1000 причин, остальное учитывается счётчиком.
-- Генерирует контрольные журналы с независимой sidecar-разметкой и оценивает попарные Precision, Recall и F1.
-- Сравнивает два анализа по стабильному fingerprint шаблона.
-- Предоставляет CLI и локальный REST API на общей прикладной логике.
+Python 3.12 или 3.13. Демонстрация не требует установки зависимостей:
 
-## Быстрый запуск и демонстрация
-
-Для CLI-демонстрации нужны только Python 3.12/3.13 и файлы проекта. Установка зависимостей, Docker и API не требуются.
-
-    python3.12 scripts/demo.py
-    open demo-output/text/report.html
-
-На Windows: py -3.12 scripts/demo.py, затем откройте demo-output/text/report.html в браузере.
-
-Для произвольного файла на macOS/Linux:
-
-    PYTHONPATH=src python3.12 -m loggroup analyze examples/demo.log --format text --period hour --output report
-
-API и Docker предусмотрены как дополнительный интерфейс для общего сервисного регламента.
-
-## Установка для разработки (Windows)
-
-Требуется Python 3.12 или 3.13. На macOS/Linux используйте `python3.12`, на Windows — `py -3.12`.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.lock -r requirements-dev.lock
-python -m pip install -e ".[dev]"
+```bash
+python3.12 scripts/demo.py
+open demo-output/text/report.html
 ```
 
-Если PowerShell запрещает активацию окружения, можно запускать интерпретатор напрямую:
+На Windows: `py -3.12 scripts/demo.py`. Отчёт откройте в браузере.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+Произвольный локальный файл (macOS/Linux):
+
+```bash
+PYTHONPATH=src python3.12 -m loggroup analyze examples/demo.log --format text --period hour --output report
 ```
 
-### Анализ примера
+Контейнерный API (Docker Engine и Compose):
 
-```powershell
-loggroup analyze examples\demo.log --format text --period hour --output report --save-run
-```
-
-Открой `report\report.html`. В каталоге также появятся `groups.csv`, `timeline.csv`, `diagnostics.csv` и `summary.json`.
-
-### Генерация и оценка контрольного набора
-
-```powershell
-loggroup generate --output data\generated --records 10000 --seed 42 --format both
-loggroup evaluate data\generated\sample.log --labels data\generated\labels.log.csv --format text --output data\evaluation.json
-loggroup benchmark --output data\benchmarks --sizes 10000 100000 1000000 --seed 42
-```
-
-Генератор сохраняет эталонные метки отдельно от логов. Эталонные метки не передаются нормализатору или группировщику.
-
-### Локальный API в Docker
-
-```powershell
+```bash
 docker compose up --build -d
-docker compose ps
-```
-
-- Swagger UI: http://127.0.0.1:8000/docs
-- OpenAPI: http://127.0.0.1:8000/openapi.json
-- Health: http://127.0.0.1:8000/health
-
-Остановка:
-
-```powershell
+curl --fail http://127.0.0.1:8000/health
 docker compose down
 ```
 
-Данные запусков сохраняются в Docker volume `loggroup-data`. Исходные загруженные файлы не сохраняются: они удаляются после анализа. Отчёты содержат исходные примеры сообщений, поэтому для демонстрации следует использовать синтетические или обезличенные логи.
+API: http://127.0.0.1:8000/docs. [Контракт и примеры запросов](docs/api/README.md). Сервис доступен локально; данные отчётов сохраняются в Docker volume.
 
-## REST API: основные сценарии
-
-1. **Анализ файла:** `POST /api/v1/runs` — multipart-загрузка TEXT/JSONL, параметры периода и уровней. Ответ содержит `run_id`, сводку и ссылки на отчёт.
-2. **Сравнение двух анализов:** `POST /api/v1/comparisons` — принимает `baseline_run_id` и `candidate_run_id`; возвращает число новых, исчезнувших, выросших, уменьшившихся и неизменившихся групп. Для CLI используйте `--save-run`, затем `loggroup compare <baseline_id> <candidate_id> --store .data`.
-
-Для каждого запуска доступны `GET /api/v1/runs/{run_id}` и `GET /api/v1/runs/{run_id}/report`. Для сравнения доступны аналогичные endpoints `/api/v1/comparisons/{comparison_id}` и `/report`. Полный контракт и примеры: [`docs/api/README.md`](docs/api/README.md).
-
-Пример анализа через curl:
+## Тесты и эксперимент
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/runs \
-  -F 'file=@examples/demo.log' \
-  -F 'format=text' \
-  -F 'period=hour'
-```
-
-## Структура репозитория
-
-```text
-src/loggroup/       прикладная логика, парсеры, API, CLI, отчётность
- tests/             unit-, integration- и API-тесты
- examples/          обезличенные демонстрационные журналы
- docs/product/      паспорт проекта и границы MVP
- docs/requirements/ USM, User Stories, НФТ и трассируемость
- docs/architecture/ архитектурные схемы и последовательности
- docs/adr/          архитектурные решения
- docs/api/          контракт API
- docs/quality/      стратегия и фактические результаты проверок
- docs/acceptance/   программа и методика испытаний
- docs/operations/   инструкция запуска и диагностики
- docs/defense/      сценарий, слайды и вопросы к защите
- docs/team.md       состав команды и вклад
- scripts/           запуск, demo, smoke test и quality gate
- .github/workflows/ CI и проверочный CD
-```
-
-## Проверки разработчика
-
-```powershell
-ruff check .
-ruff format --check src tests scripts/check_business_coverage.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.lock -r requirements-dev.lock
+python -m pip install -e ".[dev]"
 pytest --cov=loggroup --cov-report=term-missing
+loggroup benchmark --output data/benchmarks --sizes 10000 100000 1000000 --seed 42
 ```
 
-Runtime dependencies зафиксированы в [`requirements.lock`](requirements.lock); версии прямых зависимостей также указаны в `pyproject.toml`. Dev-инструменты имеют точные версии в optional dependency group.
+Windows: создать venv через `py -3.12 -m venv .venv`, активировать `.venv/Scripts/Activate.ps1` и выполнить остальные команды.
 
-## Материалы защиты
-
-- [Презентация PowerPoint](docs/defense/LogGroup_защита.pptx)
-- [Презентация PDF](docs/defense/LogGroup_защита.pdf)
-- [Сценарий выступления и demo](docs/defense/script.md)
-- [Вопросы к защите](docs/defense/questions.md)
-- [Чек-лист записи видео](docs/defense/recording-checklist.md)
-
-## Архитектурные принципы
-
-- Модульный монолит, а не набор микросервисов.
-- CLI и REST API — два адаптера одного application layer; алгоритмы не дублируются.
-- Базовый pipeline остаётся детерминированным и объяснимым.
-- Сохранение результатов — файловое и атомарное; отдельная СУБД не используется.
-- Сервис по умолчанию доступен только на loopback-интерфейсе.
-- Генератор и оценщик качества изолированы от рабочего конвейера.
-
-Подробности: [архитектура](docs/architecture/README.md), [ADR](docs/adr/), [изменение объёма](docs/scope-change.md), [результаты benchmark](docs/quality/benchmark-results.md), [сценарий защиты](docs/defense/script.md), [вопросы к защите](docs/defense/questions.md), [чек-лист записи](docs/defense/recording-checklist.md), [команда](docs/team.md).
-
-## CI/CD
-
-На Pull Request выполняются quality gates и сборка контейнера. После push в `main` образ публикуется в GHCR с тегом `sha-<commit>` и digest; отдельный CD workflow после успешного CI скачивает именно этот образ, запускает его в изолированной среде GitHub Actions и выполняет smoke-тест двух бизнес-сценариев. Логи, JSON-ответы, архивы отчётов и image digest сохраняются как workflow artifacts. Это временная проверочная среда, а не постоянно доступный стенд для преподавателя.
-
-## Результаты поставки
-
-Контрольная сборка: `2dff486da489d581060574317f14e2cbc7583752` ([CI](https://github.com/haipman1/loggroup_hse/actions/runs/50685810975), [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50686022043)).
-
-- CI: тесты, покрытие, Ruff, mypy, аудит зависимостей, Bandit, проверка секретов и Trivy — успешно.
-- CD: контейнер развёрнут на изолированном GitHub runner, health check и два бизнес-сценария успешно проверены.
-- [Протокол и digest контрольного образа](docs/quality/evidence/github-2026-12-21.md).
+[Методика, результаты и контрольный набор](docs/quality/benchmark-results.md).
 
 ## Контрольные точки
 
-[Индекс артефактов КТ1–КТ4](docs/checkpoints/README.md). Пакет накопительный. Точные SHA сдаваемых тегов определяются через Git; контрольные точки предъявляются одним комплектом, а не как четыре ранее принятых этапа.
+Изначальный накопительный комплект: `cp1`, `cp2`, `cp3`, `cp4` и `v1.0.0` — подтверждённый SHA `3aed5ebefcbd90c3bac0b95af89a5ad628a8326f`. Теги оригинального комплекта не перемещаются. Упрощение документации не меняет код приложения и результаты испытаний.
 
-| Тег | Содержание | Статус |
-|---|---|---|
-| `cp1` | Проблема, ценность, MVP, USM, истории, НФТ | Документы подготовлены; расширение сервисным адаптером предложено |
-| `cp2` | Архитектура, контракты, ADR, технический каркас, CI | Архитектура и каркас готовы; CI прошёл |
-| `cp3` | MVP, тесты, quality gates, CD в тестовой среде | MVP и CI/CD проверены |
-| `cp4` | ПСИ, НФТ, эксплуатация, rollback | ПСИ и доставка проверены частично; итог отката в протоколе поставки |
-| `v1.0.0` | Релиз и комплект к защите | Не выпущен |
+| КТ | Артефакты |
+|---|---|
+| КТ1 | [Согласованная постановка](docs/checkpoints/KT1_согласованная_редакция.pdf), [паспорт](docs/product/brief.md), [USM](docs/requirements/usm.svg) ([исходник](docs/requirements/usm.mmd)), [истории](docs/requirements/stories.md), [НФТ](docs/requirements/nfr.md), [backlog](docs/backlog.md) |
+| КТ2 | [Архитектура и схемы](docs/architecture/README.md), [ADR](docs/adr/), [API](docs/api/README.md), [OpenAPI](docs/api/openapi.json), [трассируемость](docs/requirements/traceability.md), [CI](.github/workflows/ci.yml) |
+| КТ3 | [Код](src/loggroup/), [тесты](tests/), [стратегия](docs/quality/test-strategy.md), [отчёт качества](docs/quality/report.md), [эксперимент](docs/quality/benchmark-results.md), [CD](.github/workflows/cd.yml) |
+| КТ4 | [ПСИ](docs/acceptance/psi.md), [runbook](docs/operations/runbook.md), [CHANGELOG](CHANGELOG.md), [протокол поставки и отката](docs/quality/evidence/github-2026-12-21.md) |
+| Защита | [Презентация PDF](docs/defense/LogGroup_защита.pdf), [сценарий демо](docs/defense/script.md) |
 
-Ссылки на исходный контрольный CI/CD приведены выше; результаты итогового релиза фиксируются в GitHub Release. См. [матрицу трассируемости](docs/requirements/traceability.md).
+## Результаты поставки
 
-## Авторство
+Подтверждённая сборка: [v1.0.0](https://github.com/haipman1/loggroup_hse/releases/tag/v1.0.0).
+- Commit: `3aed5ebefcbd90c3bac0b95af89a5ad628a8326f`.
+- Образ: `ghcr.io/haipman1/loggroup_hse@sha256:1c913b1eb7b2c9b292ae616402d9ef338d76ab4fe117907aa6da680c25180f41`.
+- [CI](https://github.com/haipman1/loggroup_hse/actions/runs/50687033574): success — тесты, покрытие, статические проверки, аудит и сборка.
+- [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50687261582): success — запуск API, smoke двух бизнес-сценариев, откат и восстановление тестовых данных.
+- [Протокол](docs/quality/evidence/github-2026-12-21.md).
 
-Индивидуальный программный проект: Юрьев Егор Юрьевич, группа БКНАД242. Руководитель: Дюкина Элина Маратовна. Название проекта и исходная постановка соответствуют согласованной теме. [Состав команды, вклад и использование AI](docs/team.md).
+CI/CD выполняются во временном окружении GitHub Actions. Независимый запуск преподавателем и принятие КТ не подтверждены.
+
+## Границы и вклад
+
+Исходная согласованная постановка — локальная CLI-утилита. API и сравнение анализов реализованы как минимальное [предложенное расширение](docs/scope-change.md); отдельного подтверждения руководителя пока нет. Не предусмотрены распределённый сбор, пользовательские аккаунты, многострочные stack trace и ML-кластеризация.
+
+Юрьев Егор Юрьевич: требования, реализация, проверка и демонстрация проекта. При подготовке и корректировке кода, тестов, документации и презентации использовался ИИ-ассистент. Автор отвечает за корректность, изучение и объяснение решения на защите.

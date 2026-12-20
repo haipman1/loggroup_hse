@@ -35,7 +35,7 @@
 | AT-010 | NFR-005 | Upload >25 MiB и попытка path traversal | HTTP 413; ID traversal отклонён; исходный файл удалён | PASS — 413 и очистка upload проверены тестами |
 | AT-011 | NFR-008 | Запуск контейнера из CI-образа на runner | Контейнер healthy, API smoke проходит | PASS — [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50686022043); отдельный независимый Compose-запуск не подтверждён |
 | AT-012 | CI/CD | Push в main | CI зелёный; тестовый deployment и smoke выполнены на том же SHA | PASS — [CI](https://github.com/haipman1/loggroup_hse/actions/runs/50685810975), [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50686022043) |
-| AT-013 | Эксплуатация | Восстановить копию данных и запустить предыдущий проверенный digest | Health OK, отчёты совпадают по содержимому с отчётами до остановки | Выполняется итоговым CD; статус в протоколе релиза |
+| AT-013 | Эксплуатация | Восстановить копию данных и запустить предыдущий проверенный digest | Health OK, отчёты совпадают по содержимому с отчётами до остановки | PASS — [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50687261582); откат и восстановление отчётов |
 
 ## Протокол
 
@@ -43,8 +43,8 @@
 
 ## Фактическая локальная проверка 20.12.2026
 
-[pytest / JUnit](../quality/evidence/pytest.txt), [CLI demo](../quality/evidence/demo.txt), [HTTP smoke](../quality/evidence/smoke.txt), [benchmark и holdout](../quality/benchmark-results.md). Рабочая версия 0.1.0 на Python 3.12.16, Linux. Технические проверки локально прошли; первоначальная проверка не включала контейнерную доставку. Последующий результат CI/CD приведён ниже.
+[pytest / JUnit](https://github.com/haipman1/loggroup_hse/blob/v1.0.0/docs/quality/evidence/pytest.txt), [CLI demo](https://github.com/haipman1/loggroup_hse/blob/v1.0.0/docs/quality/evidence/demo.txt), [HTTP smoke](https://github.com/haipman1/loggroup_hse/blob/v1.0.0/docs/quality/evidence/smoke.txt), [benchmark и holdout](../quality/benchmark-results.md). Рабочая версия 0.1.0 на Python 3.12.16, Linux. Технические проверки локально прошли; первоначальная проверка не включала контейнерную доставку. Последующий результат CI/CD приведён ниже.
 
 ## Фактическая контейнерная проверка 21.12.2026
 
-[Протокол CI/CD, SHA и digest](../quality/evidence/github-2026-12-21.md). AT-011 и AT-012: PASS для описанного стенда GitHub Actions. AT-013: результат будет зафиксирован после итогового запуска; приёмка преподавателем не подтверждена.
+[Протокол CI/CD, SHA и digest](../quality/evidence/github-2026-12-21.md). AT-011 и AT-012: PASS для описанного стенда GitHub Actions. AT-013: PASS, [CD](https://github.com/haipman1/loggroup_hse/actions/runs/50687261582) подтвердил восстановление данных и совпадение отчётов; приёмка преподавателем не подтверждена.
